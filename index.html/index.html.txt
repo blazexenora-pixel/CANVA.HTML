@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Thumbnail Designer</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Icons & Download Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">🎨 PRO THUMBNAIL STUDIO</div>
+    <button class="export-btn" onclick="downloadPNG()">Download Design</button>
+</div>
+
+<div class="main">
+    <!-- Tabs Navigation -->
+    <div class="tabs-bar">
+        <button class="tab-btn active" onclick="showTab('templatesTab')"><i class="fa-solid fa-layer-group"></i>Templates</button>
+        <button class="tab-btn" onclick="showTab('textTab')"><i class="fa-solid fa-font"></i>Text</button>
+        <button class="tab-btn" onclick="showTab('bgTab')"><i class="fa-solid fa-image"></i>Backgrounds</button>
+        <button class="tab-btn" onclick="showTab('uploadTab')"><i class="fa-solid fa-cloud-arrow-up"></i>Upload</button>
+    </div>
+
+    <!-- Tools Panel -->
+    <div class="sidebar-content">
+        <div id="templatesTab" class="tool-panel active">
+            <h3>Quick Templates</h3>
+            <div class="card" onclick="loadTemplate('vlog')">Vlog Style</div>
+            <div class="card" onclick="loadTemplate('gaming')">Gaming Style</div>
+            <div class="card" onclick="loadTemplate('tech')">Tech Style</div>
+        </div>
+
+        <div id="textTab" class="tool-panel">
+            <h3>Add Text</h3>
+            <button class="action-btn" onclick="addText('Heading', '45px')">+ Add Heading</button>
+            <button class="action-btn" onclick="addText('Subheading', '25px')">+ Add Subheading</button>
+        </div>
+
+        <div id="bgTab" class="tool-panel">
+            <h3>100+ Backgrounds</h3>
+            <div class="grid" id="bgGrid"></div>
+        </div>
+
+        <div id="uploadTab" class="tool-panel">
+            <h3>Upload Image</h3>
+            <input type="file" id="fileInput" onchange="uploadImage(event)">
+        </div>
+    </div>
+
+    <!-- Canvas (Main Area) -->
+    <div class="canvas-area">
+        <div id="editor">
+            <!-- Elements will be added here -->
+        </div>
+    </div>
+
+    <!-- Properties Panel (Layers & Settings) -->
+    <div class="props-panel">
+        <h3>Layer Control</h3>
+        <div class="layer-controls">
+            <button onclick="changeLayer(1)">Bring to Front (Aage)</button>
+            <button onclick="changeLayer(-1)">Send to Back (Peeche)</button>
+        </div>
+        
+        <hr>
+        <h3>Settings</h3>
+        <label>Color</label>
+        <input type="color" oninput="updateProp('color', this.value)">
+        
+        <label>Font Size</label>
+        <input type="range" min="10" max="200" oninput="updateProp('fontSize', this.value + 'px')">
+        
+        <button class="delete-btn" onclick="deleteElement()">Delete Element</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

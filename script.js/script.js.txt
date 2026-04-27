@@ -1,0 +1,147 @@
+// --- 1. Variables aur Initial Settings ---
+let activeEl = null; 
+let zIndexCounter = 10; 
+const editor = document.getElementById('editor');
+
+// --- 2. Sidebar Tabs Switch Karne ka Function ---
+function showTab(tabId) {
+    document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    // Current target set karne ke liye logic
+    if(event) event.currentTarget.classList.add('active');
+}
+
+// --- 3. 100+ Backgrounds Load Karne ka Logic ---
+const bgGrid = document.getElementById('bgGrid');
+for (let i = 1; i <= 100; i++) {
+    const img = document.createElement('img');
+    img.src = `https://picsum.photos/200/120?random=${i}`;
+    img.onclick = () => {
+        editor.style.backgroundImage = `url('https://picsum.photos/1200/675?random=${i}')`;
+    };
+    bgGrid.appendChild(img);
+}
+
+// --- 4. Text Add Karne ka Function ---
+function addText(val, size) {
+    const div = document.createElement('div');
+    div.className = 'element';
+    div.innerText = val;
+    div.contentEditable = true;
+    div.style.fontSize = size;
+    div.style.left = '100px';
+    div.style.top = '100px';
+    div.style.color = '#000000';
+    div.style.fontWeight = 'bold';
+    div.style.zIndex = zIndexCounter++;
+    
+    makeDraggable(div);
+    editor.appendChild(div);
+    selectElement(div);
+}
+
+// --- 5. Drag & Drop Engine ---
+function makeDraggable(el) {
+    el.onmousedown = function(e) {
+        selectElement(el);
+        
+        let shiftX = e.clientX - el.getBoundingClientRect().left;
+        let shiftY = e.clientY - el.getBoundingClientRect().top;
+
+        function moveAt(pageX, pageY) {
+            let rect = editor.getBoundingClientRect();
+            let x = pageX - rect.left - shiftX;
+            let y = pageY - rect.top - shiftY;
+            
+            el.style.left = x + 'px';
+            el.style.top = y + 'px';
+        }
+
+        function onMouseMove(e) { moveAt(e.pageX, e.pageY); }
+        document.addEventListener('mousemove', onMouseMove);
+        
+        document.onmouseup = () => {
+            document.removeEventListener('mousemove', onMouseMove);
+        };
+    };
+    el.ondragstart = () => false;
+}
+
+// --- 6. Selection aur Layer System (Aage/Peeche) ---
+function selectElement(el) {
+    if(activeEl) activeEl.classList.remove('active');
+    activeEl = el;
+    activeEl.classList.add('active');
+}
+
+function changeLayer(val) {
+    if(activeEl) {
+        let currentZ = parseInt(window.getComputedStyle(activeEl).zIndex) || 1;
+        activeEl.style.zIndex = currentZ + val;
+    } else {
+        alert("Pehle kisi text ya image par click karein!");
+    }
+}
+
+// --- 7. Properties Update (Color/Size) ---
+function updateProp(prop, val) {
+    if(activeEl) {
+        activeEl.style[prop] = val;
+    }
+}
+
+function deleteElement() {
+    if(activeEl) {
+        activeEl.remove();
+        activeEl = null;
+    }
+}
+
+// --- 8. Image Upload Logic ---
+function uploadImage(e) {
+    const reader = new FileReader();
+    reader.onload = (event) => {
+        const img = document.createElement('img');
+        img.src = event.target.result;
+        img.className = 'element';
+        img.style.width = '200px';
+        img.style.left = '50px';
+        img.style.top = '50px';
+        img.style.zIndex = zIndexCounter++;
+        makeDraggable(img);
+        editor.appendChild(img);
+        selectElement(img);
+    }
+    reader.readAsDataURL(e.target.files[0]);
+}
+
+// --- 9. Ready-made Templates ---
+function loadTemplate(type) {
+    editor.innerHTML = ""; // Purana saaf karein
+    if(type === 'gaming') {
+        editor.style.backgroundImage = "url('https://picsum.photos/1200/675?random=50')";
+        addText("PRO GAMER", "70px");
+        activeEl.style.color = "#ff0000";
+    } else if(type === 'vlog') {
+        editor.style.backgroundImage = "url('https://picsum.photos/1200/675?random=20')";
+        addText("MY TRAVEL VLOG", "50px");
+        activeEl.style.color = "#ffffff";
+    } else if(type === 'tech') {
+        editor.style.backgroundImage = "url('https://picsum.photos/1200/675?random=30')";
+        addText("NEW GADGETS", "60px");
+        activeEl.style.color = "#00d2ff";
+    }
+}
+
+// --- 10. Final Export (Download) ---
+function downloadPNG() {
+    if(activeEl) activeEl.classList.remove('active'); // Border hatane ke liye
+    html2canvas(editor).then(canvas => {
+        let link = document.createElement('a');
+        link.download = 'my-thumbnail.png';
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+    });
+}
